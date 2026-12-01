@@ -4,3 +4,8 @@ Thumbs.db
 .env.*
 node_modules/
 *.log
+
+# Cloudflare Worker
+server/.dev.vars
+server/.wrangler/
+server/node_modules/

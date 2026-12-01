@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>랭킹 자동 검사</title>
+<style>body{background:#101217;color:#e9e9ec;font:13px/1.7 monospace;padding:20px}.fail{color:#ff8d8d}.done{color:#9be29b;font-weight:700}</style></head>
+<body>
+<h1>랭킹 자동 검사 (브라우저)</h1>
+<pre id="out"></pre>
+<script src="theme-art.js"></script>
+<script src="ranking/ranking-core.js"></script>
+<script src="ranking/ranking-service.js"></script>
+<script src="ranking/ranking-memory-store.js"></script>
+<script src="ranking/ranking.spec.js"></script>
+<script>
+// node:assert/strict의 필요한 부분만 흉내 낸다.
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const assert = {
+  equal(a, b) { if (a !== b) throw new Error('equal: ' + JSON.stringify(a) + ' !== ' + JSON.stringify(b)); },
+  deepEqual(a, b) { if (!same(a, b)) throw new Error('deepEqual: ' + JSON.stringify(a) + ' vs ' + JSON.stringify(b)); },
+  ok(v) { if (!v) throw new Error('ok: ' + v); }
+};
+const out = document.getElementById('out');
+const log = m => { out.textContent += m + '\n'; };
+window.rankingTestResult = runRankingSpec({ assert, Core: RankingCore, Service: RankingService, MemoryStore: RankingMemoryStore, themeIds: DUNGEON_THEMES.map(t => t.id), log })
+  .then(n => { out.insertAdjacentHTML('beforeend', '<span class="done">ALL PASS: ' + n + ' checks</span>'); return { ok: true, n }; })
+  .catch(e => { out.insertAdjacentHTML('beforeend', '<span class="fail">FAIL: ' + String(e && e.stack || e).replace(/</g, '&lt;') + '</span>'); return { ok: false, error: String(e && e.message || e) }; });
+</script>
+</body></html>

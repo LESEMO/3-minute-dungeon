@@ -1,0 +1,15 @@
+name = "dungeon-ranking"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# 게임을 여는 주소(쉼표 구분). 로컬 확인용 주소는 필요할 때만 추가한다.
+ALLOWED_ORIGINS = "https://lesemo.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dungeon-ranking"
+# `npx wrangler d1 create dungeon-ranking` 실행 결과의 database_id로 교체
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# 관리자 토큰은 여기에 쓰지 않는다: npx wrangler secret put ADMIN_TOKEN
