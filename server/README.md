@@ -12,35 +12,38 @@
 계정 생성, 로그인, 비밀값 입력은 본인이 직접 해야 합니다. 무료 요금제 범위에서 시작할 수 있지만, 요금과 한도는 Cloudflare 안내를 확인하세요.
 
 1. [Node.js LTS](https://nodejs.org/)를 설치하고 Cloudflare 계정을 만듭니다.
-2. 이 폴더에서 로그인합니다.
+2. PowerShell을 열고 이 `server` 폴더로 이동한 뒤 로그인합니다. 브라우저가 열리면 Cloudflare에 로그인하고 **Allow**를 누릅니다. 처음 실행하면 wrangler 설치를 물어보는데, `y`를 입력합니다.
 
 ```powershell
-cd server
-npx wrangler login
+cd "<저장소 경로>\server"
+npx.cmd wrangler login
+npx.cmd wrangler whoami
 ```
+
+   Windows PowerShell은 기본 설정에서 `npx`(npx.ps1) 실행을 막습니다. 이 문서의 명령은 그래서 모두 `npx.cmd`로 적었습니다. 아래 명령도 모두 이 `server` 폴더에서 실행합니다.
 
 3. D1 데이터베이스를 만들고, 출력된 `database_id`를 `wrangler.toml`에 넣습니다.
 
 ```powershell
-npx wrangler d1 create dungeon-ranking
+npx.cmd wrangler d1 create dungeon-ranking
 ```
 
 4. 테이블을 만듭니다.
 
 ```powershell
-npx wrangler d1 execute dungeon-ranking --remote --file=schema.sql
+npx.cmd wrangler d1 execute dungeon-ranking --remote --file=schema.sql
 ```
 
 5. 관리자 토큰을 등록합니다. 길고 무작위한 값을 쓰세요. 입력 창에 직접 붙여넣습니다.
 
 ```powershell
-npx wrangler secret put ADMIN_TOKEN
+npx.cmd wrangler secret put ADMIN_TOKEN
 ```
 
 6. 배포합니다. 출력된 `https://dungeon-ranking.<계정>.workers.dev` 주소를 기록합니다.
 
 ```powershell
-npx wrangler deploy
+npx.cmd wrangler deploy
 ```
 
 7. 게임 저장소의 `ranking/ranking-config.js`에서 `apiBase`를 위 주소로 바꾸고 커밋·푸시하면, GitHub Pages의 게임이 실제 서버를 사용합니다.
@@ -49,8 +52,8 @@ npx wrangler deploy
 ## 로컬 실행 (선택)
 
 ```powershell
-npx wrangler d1 execute dungeon-ranking --local --file=schema.sql
-npx wrangler dev
+npx.cmd wrangler d1 execute dungeon-ranking --local --file=schema.sql
+npx.cmd wrangler dev
 ```
 
 로컬 Worker를 게임에서 쓰려면 `wrangler.toml`의 `ALLOWED_ORIGINS`에 게임을 여는 로컬 주소를 추가합니다. 로컬 `ADMIN_TOKEN`은 `server/.dev.vars`에 `ADMIN_TOKEN=...` 형식으로 넣습니다. 이 파일은 커밋하지 않습니다.

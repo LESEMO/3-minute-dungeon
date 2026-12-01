@@ -4,7 +4,7 @@
 // Cloudflare Worker를 배포한 뒤 주소를 넣으면 실제 서버를 사용한다. 예: 'https://dungeon-ranking.<계정>.workers.dev'
 // 비밀키·관리자 토큰은 이 파일에 넣지 않는다(공개 저장소에 올라감).
 var RANKING_CONFIG = {
-  apiBase: '',
+  apiBase: 'https://dungeon-ranking.three-min-dungeon.workers.dev',
   // 모의 모드 전용 관리자 토큰. 실제 서버의 관리자 토큰은 Worker secret(ADMIN_TOKEN)으로만 관리한다.
   mockAdminToken: 'local-admin'
 };

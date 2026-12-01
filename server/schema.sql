@@ -1,4 +1,4 @@
--- 3분던전 랭킹 D1 스키마 (RANK-TBL-001~005). 적용: npx wrangler d1 execute dungeon-ranking --remote --file=schema.sql
+-- 3분던전 랭킹 D1 스키마 (RANK-TBL-001~005). 적용: npx.cmd wrangler d1 execute dungeon-ranking --remote --file=schema.sql
 -- 시각은 모두 UTC ISO 8601 문자열(ms 포함, 'Z' 끝)로 저장한다. 문자열 정렬 = 시간 정렬.
 
 CREATE TABLE IF NOT EXISTS participants (
