@@ -6,12 +6,12 @@
 
 | 항목 | 인수인계 |
 |---|---|
-| 방금 한 일 | v0.5.0 랭킹 시스템 1차 구현(기획서 v0.3 기준). 공통 규칙·API 처리, 게임 UI(참가 등록·결과 등록·랭킹), 관리자 화면, Cloudflare Workers + D1 서버 코드. 현재 게임은 브라우저 내 로컬 모의 서버로 동작 |
+| 방금 한 일 | v0.5.0 랭킹 시스템 1차 구현·커밋·푸시(`910bd42`). 이후 이 PC에 Node v26.14.0 설치 확인, 전체 구문 검사와 combat·theme·ranking 자동 검사 통과. 현재 게임은 브라우저 내 로컬 모의 서버로 동작 |
 | 진행 중인 일 / 중단 지점 | 코드 작업은 끝남. 실제 서버는 미배포라 다른 사람과 기록을 공유할 수 없음. `ranking/ranking-config.js`의 `apiBase`가 빈 값(모의 모드) |
-| 미해결 문제 | Worker·D1 실제 동작 미검증(이 PC에 Node 없음). 429 요청 제한 미구현(T04 수치 미정). 보관·삭제 정책(T05) 미정. 기획서 v0.4 개정 필요(구현노트 3장). 기존 테마 실플레이·90초 밸런스·PC 왕복 검증 미완료 |
-| 다음 첫 행동 | 사용자가 Node·Cloudflare 계정 준비 후 `server/README.md` 순서로 D1 생성·스키마·ADMIN_TOKEN·배포 → `apiBase`에 Worker 주소 입력 |
+| 미해결 문제 | Worker·D1 실제 동작과 wrangler 번들 미검증(Cloudflare 미배포). 429 요청 제한 미구현(T04 수치 미정). 보관·삭제 정책(T05) 미정. 기획서 v0.4 개정 필요(구현노트 3장). 기존 테마 실플레이·90초 밸런스·PC 왕복 검증 미완료 |
+| 다음 첫 행동 | 사용자가 Cloudflare 계정 준비 후(Node는 설치됨) `server/README.md` 순서로 D1 생성·스키마·ADMIN_TOKEN·배포 → `apiBase`에 Worker 주소 입력 |
 | 그다음 행동과 완료 기준 | 배포 주소에서 등록→입장→결과 등록→랭킹·관리자 조회 성공, `node ranking.test.cjs`·기존 검사 통과 확인. 이후 PD가 구현노트 결정을 기획서 v0.4에 반영 |
-| 의도적으로 보류한 것 | 서버 계정 생성·배포(사용자 직접), 429 제한, 보관·삭제, 문자열 테이블 외부화, 밸런스 조정·Unity 변환. v0.5.0 변경은 사용자 요청으로 커밋·푸시(결과 해시는 git log로 확인), 배포 미수행 |
+| 의도적으로 보류한 것 | 서버 계정 생성·배포(사용자 직접), 429 제한, 보관·삭제, 문자열 테이블 외부화, 밸런스 조정·Unity 변환. v0.5.0 변경은 `910bd42`로 커밋·푸시 완료, 배포 미수행. Node 검사 결과 기록은 로컬 수정(커밋 여부는 Git 상태로 확인) |
 
 이 표는 작업 종료 시 최신 내용으로 교체한다. 아래 이력은 과거 결정을 추적하는 데 사용한다. 문서에 적힌 상태와 실제 파일·Git 상태가 다르면 실제 상태를 확인해 정정한다.
 
@@ -23,7 +23,7 @@
 
 - 저장소: https://github.com/LESEMO/3-minute-dungeon
 - 기준 브랜치: `main`
-- 확인한 최신 커밋: 3604eb9 — Record push result of status correction. 2026-11-30 로컬 main·origin/main·실제 GitHub main 일치 확인, git pull --ff-only 결과 Already up to date. 점검 시작 시 미커밋 변경 없음; 이번 현황 문서 수정은 미커밋.
+- 확인한 최신 커밋: `910bd42` — Add ranking system v0.5.0 with Cloudflare Worker server. 2026-12-01 푸시 직후 로컬 main = origin/main 확인.
 - 2026-10-17 로컬 확인 당시 main은 origin/main을 추적했다. 이 정보는 로컬 추적 정보이며 원격 서버와의 실시간 일치를 검증한 것은 아니다.
 - 2026-11-23 작업 시작 시 main과 로컬 origin/main은 71564b4로 같고 미커밋 변경은 없었음. 이번에는 원격 조회·pull·push를 하지 않음.
 - GitHub Pages: 2026-11-25 사용자 저장 후 main / root 설정을 브라우저에서 확인. 배포 주소 https://lesemo.github.io/3-minute-dungeon/ 의 실제 게임 실행은 미검증. 다른 PC 왕복 작업도 미검증.
@@ -85,7 +85,8 @@
 - 같은 작업에서 브라우저 DOM을 대체한 Node VM 로직 검사로 근접·검기·필살기·웨이브 전환·보스 2페이즈·일시정지·승리·사망·시간초과 통과 보고. 검사 스크립트는 저장소에 보관하지 않았다.
 - 위 검사는 실제 브라우저 실플레이나 90초 밸런스 검증이 아니다. 시각적·조작 품질과 실전 난도는 사용자 테스트가 필요하다.
 - 2026-10-17 전투 변경: node --check game.js 및 node combat.test.cjs의 6개 검사 묶음 통과. 콤보 피해·범위·확산·중복 타격·이동 제한·일시정지·접촉·웨이브·보스 2페이즈·승패를 검사. DOM 대체 Node VM 검사이며 실제 브라우저 실플레이가 아님.
-- 2026-12-01 랭킹: 브라우저(로컬 정적 서버)에서 ranking.test.html 15개 묶음 통과, 게임·관리자 화면 흐름 확인. Node 미설치로 Node 검사·Worker 실행·D1은 미검증.
+- 2026-12-01 랭킹: 브라우저(로컬 정적 서버)에서 ranking.test.html 15개 묶음 통과, 게임·관리자 화면 흐름 확인.
+- 2026-12-01 Node v26.14.0 설치 후: JS 14개 파일 `node --check` 통과(server ESM 포함), combat.test.cjs 8개·theme.test.cjs 2개·ranking.test.cjs 15개 묶음 통과. 모의 DOM/Canvas·메모리 저장소 검사이며 Cloudflare 런타임·D1·실플레이 검증은 아님.
 - 일일 리셋·계정·터치 조작·Unity·Android 빌드·출시는 미구현. 랭킹은 서버 미배포.
 
 ## 다음에 할 일 (후보, 실행 시 사용자 요청에 맞춰 선택)
@@ -99,6 +100,12 @@
 추가 결정이 필요한 사항: 일일 기준 시간대, 재도전 정책, 제한시간 종료 규칙의 최종안, 모바일 조작, 호스팅 및 기록 서버. 이전 채팅에서 제안된 사항을 사용자 확정으로 간주하지 않는다.
 
 ## 작업 이력
+
+### 2026-12-01 — v0.5.0 유지 · Node 설치 후 보류 검사 실행
+- 요청: 사용자가 Node 설치 후 확인 요청.
+- 확인: `C:\Program Files\nodejs\node.exe`, Node v26.14.0, npm 11.21.3. 실행 중인 Claude 앱 셸은 설치 전 PATH를 갖고 있어 시스템·사용자 PATH를 다시 읽어 실행.
+- 검증: game.js·theme-art.js·funqa.sim.cjs·ranking 9개·ranking.test.cjs·server 2개 `node --check` 통과. combat.test.cjs 8개, theme.test.cjs 2개, ranking.test.cjs 15개 묶음 통과. v0.5.0 랭킹 이력의 "Node 검사 미실행" 한계 해소.
+- 남은 한계: Cloudflare 런타임·D1·wrangler 번들, 실제 키보드 실플레이 미검증. 코드 변경 없음, 커밋·푸시·배포 미수행.
 
 ### 2026-12-01 — v0.5.0 · 랭킹 시스템 1차 구현
 - 요청: 현재 게임 기준으로 기획서(v0.3)를 활용해 랭킹 시스템 개발 시작. 서버는 사용자 선택으로 Cloudflare Workers + D1(T02).
